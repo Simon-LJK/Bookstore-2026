@@ -9,11 +9,14 @@
 #define BPT_MEMORYRIVER_HPP
 
 #include <fstream>
+#include <iostream>
 
 using std::string;
 using std::fstream;
 using std::ifstream;
 using std::ofstream;
+using std::cin;
+using std::cout;
 
 template<class T, int info_len = 2>
 class MemoryRiver {
@@ -60,7 +63,7 @@ public:
         // file.close();
     }
 
-    //用t的值更新位置索引index对应的对象，保证调用的index都是由write函数产生
+    //用t的值更新位置索引index对应的对象，
     void update(const T &t, int index) {
         // file.open(file_name,std::ios::in|std::ios::out);
         index=index*sizeofT+sizeof(int)*info_len;
@@ -70,7 +73,7 @@ public:
     }
 
 
-    //读出位置索引index对应的T对象的值并赋值给t，保证调用的index都是由write函数产生
+    //读出位置索引index对应的T对象的值并赋值给t
     void read(T &t, int index) {
         // file.open(file_name,std::ios::in|std::ios::out);
         index=index*sizeofT+sizeof(int)*info_len;

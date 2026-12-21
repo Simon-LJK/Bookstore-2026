@@ -36,7 +36,7 @@
 功能设计：
     MemoryRiver:实现外存文件读写。
     Map:在外存上实现<key,val>的高效插入，删除，查询。
-    Inpput():解析输入，判断输入合法性。
+    Input():解析输入，判断输入合法性。
     Account_system,Book_system,Log_system:维护对应的信息，执行对应的操作。
 
 
