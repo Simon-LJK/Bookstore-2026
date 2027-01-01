@@ -17,6 +17,7 @@ Book_system book;
 Log_system logs;
 
 stack<Key> st;
+stack<Userid> userid;
 vector<ISBN> selected;
 multiset<Key> ms;
 
@@ -99,7 +100,9 @@ bool read_line(){
     }
     return c!=EOF||!line.empty();
 }
+bool valid;
 void Invalid(){
+    valid=false;
     cout<<"Invalid\n";
     return;
 }
@@ -107,7 +110,7 @@ bool b_quit=0;
 void opt(long long x){
     cout<<x/100<<"."<<x/10%10<<x%10;
 }
-void work(){
+void work(operation_info &now){
 
     vector<string> str;
     int len=line.size();
@@ -125,9 +128,17 @@ void work(){
         str.push_back(line.substr(i,j-i));
         i=j;
     }
-    if(str.empty()) return;
+    if(str.empty()){ valid=false; return; }
     int n=str.size();
     string op=str[0];
+
+    string cmd=op;
+    for(int i=1;i<n;i++) cmd+=" "+str[i];
+    if(!get_str(cmd,now.command)) return Invalid();
+    if(!st.empty()){
+        now.userid=userid.top();
+        now.privilege=account.query(st.top()).privilege;
+    }
 
     //quit/exit 退出
     if(op=="quit"||op=="exit"){
@@ -139,7 +150,8 @@ void work(){
     //Account_system:先求Key，栈里放Key，然后再用另外一个栈维护select的ISBN(存ISBN)
     //multiset<Key> ms，维护栈里的可重集
     //su,判断exist,是否需要密码，密码对不对
-    int privilege=(st.empty()?0:account.query(st.top()).privilege);
+    int privilege=now.privilege;
+//    int privilege=(st.empty()?0:account.query(st.top()).privilege);
     if(op=="su"){
         Userid id;
         if((n!=2&&n!=3)||!get_userid_password(str[1],id)) return Invalid();
@@ -154,6 +166,7 @@ void work(){
             if(!get_userid_password(str[2],password)||password!=val.password) return Invalid();
         }
         st.push(index);
+        userid.push(id);
         selected.push_back(ISBN{});
         ms.insert(index);
         return;
@@ -163,6 +176,7 @@ void work(){
         if(n!=1||st.empty()) return Invalid();
         ms.erase(ms.find(st.top()));
         st.pop();
+        userid.pop();
         selected.pop_back();
         return;
     }
@@ -226,6 +240,18 @@ void work(){
         if(!logs.Print(cnt)) return Invalid();
         return;
     }
+    if(op=="report"){
+        if(privilege<7||n!=2) return Invalid();
+        if(str[1]=="finance") logs.report_finance();
+        else if(str[1]=="employee") logs.print_operation(true);
+        else return Invalid();
+        return;
+    }
+    if(op=="log"){
+        if(privilege<7||n!=1) return Invalid();
+        logs.print_operation(false);
+        return;
+    }
     //其他的Log 类型先不管
 
 //--------------------------------------
@@ -268,7 +294,9 @@ void work(){
             return Invalid();
         long long incm;
         if(!book.buy(isbn,num,incm)) return Invalid();
-        logs.add(incm,0);
+        logs.add(incm,0,isbn,num);
+        now.sign='+';
+        now.amount=incm;
         return;
     }
     //select 权限，判断是否有，维护栈
@@ -307,7 +335,9 @@ void work(){
         long long cost;
         if(!get_num(str[1],num)||!num||!get_price(str[2],cost)||!cost) return Invalid();
         if(!book.import(selected.back(),num)) return Invalid();
-        logs.add(0,cost);
+        logs.add(0,cost,selected.back(),num);
+        now.sign='-';
+        now.amount=cost;
         return;
     }
 
@@ -323,7 +353,10 @@ int main(){
         account.Register(index,user_info{Username{"root"},Password{"sjtu"},7});
 
     while(read_line()){
-        work();
+        operation_info now;
+        valid=true;
+        work(now);
+        if(valid) logs.add_operation(now);
         if(b_quit) return 0;
     }
     return 0;
