@@ -1,0 +1,1 @@
+rm -f *_hs.txt *_bin.txt money_in_and_out.txt report_finance.txt report_employee.txt log.txt

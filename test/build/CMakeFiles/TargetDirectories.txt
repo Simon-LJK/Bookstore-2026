@@ -1,0 +1,3 @@
+/home/SimonLJK/E/Bookstore-2026/test/build/CMakeFiles/code.dir
+/home/SimonLJK/E/Bookstore-2026/test/build/CMakeFiles/edit_cache.dir
+/home/SimonLJK/E/Bookstore-2026/test/build/CMakeFiles/rebuild_cache.dir

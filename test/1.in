@@ -1,0 +1,22 @@
+su root sjtu
+useradd Alice 123 3 Alice
+register Bob 456 Bob
+su Alice
+select 001
+modify -name="C++" -author="Tom" -keyword="CS|Programming" -price=30
+import 10 150
+select 002
+modify -name="Math" -author="Jack" -price=20
+import 5 50
+logout
+su Bob
+show
+buy 001 6
+buy 002 2
+logout
+show finance
+show finance 2
+report finance
+report employee
+log
+quit
